@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Table Speed Quiz</title>
+<style>
+  :root{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --accent:#38bdf8;
+    --good:#22c55e;
+    --bad:#ef4444;
+    --warn:#f59e0b;
+    --text:#e2e8f0;
+    --muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:32px;
+    width:100%;
+    max-width:440px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  }
+  h1{
+    font-size:1.5rem;
+    margin-bottom:6px;
+    text-align:center;
+  }
+  h2{
+    font-size:1.2rem;
+    margin-bottom:16px;
+    text-align:center;
+  }
+  .subtitle{
+    color:var(--muted);
+    text-align:center;
+    margin-bottom:24px;
+    font-size:0.9rem;
+  }
+  .field{
+    margin-bottom:18px;
+  }
+  label{
+    display:block;
+    font-size:0.85rem;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  input[type=number]{
+    width:100%;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #334155;
+    background:#0f172a;
+    color:var(--text);
+    font-size:1rem;
+  }
+  input[type=number]:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  .checkbox-field{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:14px;
+    cursor:pointer;
+  }
+  .checkbox-field input[type=checkbox]{
+    width:18px;
+    height:18px;
+    margin-top:2px;
+    accent-color:var(--accent);
+    flex-shrink:0;
+  }
+  .checkbox-field .cb-text{
+    font-size:0.85rem;
+  }
+  .checkbox-field .cb-text .cb-title{
+    color:var(--text);
+    font-weight:600;
+    display:block;
+  }
+  .checkbox-field .cb-text .cb-desc{
+    color:var(--muted);
+    font-size:0.78rem;
+  }
+  button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:var(--accent);
+    color:#0f172a;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    transition:transform 0.1s, opacity 0.2s;
+  }
+  button:hover{opacity:0.9;}
+  button:active{transform:scale(0.98);}
+  button:disabled{opacity:0.5;cursor:not-allowed;}
+  .btn-secondary{
+    background:transparent;
+    border:1px solid #334155;
+    color:var(--text);
+    margin-top:10px;
+  }
+  .btn-danger{
+    background:transparent;
+    border:1px solid var(--bad);
+    color:var(--bad);
+    margin-top:10px;
+  }
+
+  #screen-game{display:none;}
+  #screen-result{display:none;}
+  #screen-dashboard{display:none;}
+
+  .top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    font-size:0.9rem;
+    color:var(--muted);
+  }
+  .top-bar span b{color:var(--text);}
+
+  .timer-wrap{
+    height:8px;
+    background:#0f172a;
+    border-radius:4px;
+    overflow:hidden;
+    margin-bottom:24px;
+  }
+  #timer-bar{
+    height:100%;
+    width:100%;
+    background:var(--accent);
+    transition:width 0.1s linear, background 0.2s;
+  }
+
+  .question{
+    text-align:center;
+    font-size:2.4rem;
+    font-weight:700;
+    margin-bottom:8px;
+  }
+
+  .options-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .opt-btn{
+    background:#0f172a;
+    border:2px solid #334155;
+    color:var(--text);
+    font-size:1.3rem;
+    font-weight:700;
+    padding:16px 8px;
+  }
+  .opt-btn:hover{
+    border-color:var(--accent);
+    opacity:1;
+  }
+  .opt-btn.correct{
+    background:var(--good);
+    border-color:var(--good);
+    color:#0f172a;
+  }
+  .opt-btn.wrong{
+    background:var(--bad);
+    border-color:var(--bad);
+    color:#0f172a;
+  }
+  .opt-btn:disabled{
+    opacity:1;
+    cursor:not-allowed;
+  }
+  .opt-btn:disabled:not(.correct):not(.wrong){
+    opacity:0.4;
+  }
+  .opt-btn .key-hint{
+    display:block;
+    font-size:0.65rem;
+    color:var(--muted);
+    font-weight:400;
+    margin-top:4px;
+  }
+
+  .streak-badge{
+    text-align:center;
+    font-size:0.85rem;
+    color:var(--warn);
+    font-weight:700;
+    height:20px;
+    margin-bottom:4px;
+  }
+
+  .info-line{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.8rem;
+    margin-bottom:8px;
+  }
+  .info-line b{color:var(--accent);}
+
+  .review-list{
+    max-height:160px;
+    overflow-y:auto;
+    margin-bottom:20px;
+    border-top:1px solid #334155;
+    padding-top:12px;
+  }
+  .review-item{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.85rem;
+    padding:6px 0;
+    color:var(--muted);
+  }
+  .review-item b{color:var(--text);}
+  .review-title{
+    font-size:0.8rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    margin-bottom:6px;
+  }
+
+  .feedback{
+    text-align:center;
+    font-weight:700;
+    font-size:1.1rem;
+    height:26px;
+    margin-bottom:8px;
+  }
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+
+  .result-score{
+    text-align:center;
+    font-size:2.8rem;
+    font-weight:800;
+    color:var(--accent);
+    margin:12px 0 4px;
+  }
+  .result-sub{
+    text-align:center;
+    color:var(--muted);
+    margin-bottom:24px;
+    font-size:0.9rem;
+  }
+  .stats{
+    display:flex;
+    justify-content:space-around;
+    margin-bottom:20px;
+  }
+  .stat{
+    text-align:center;
+  }
+  .stat .num{
+    font-size:1.3rem;
+    font-weight:700;
+  }
+  .stat.good .num{color:var(--good);}
+  .stat.bad .num{color:var(--bad);}
+  .stat .lbl{
+    font-size:0.75rem;
+    color:var(--muted);
+    margin-top:2px;
+  }
+
+  .section-title{
+    font-size:0.8rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    margin:20px 0 8px;
+    border-top:1px solid #334155;
+    padding-top:14px;
+  }
+  .mastery-list{
+    max-height:220px;
+    overflow-y:auto;
+    margin-bottom:16px;
+  }
+  .mastery-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:5px 0;
+    font-size:0.85rem;
+  }
+  .mastery-row .m-label{
+    width:52px;
+    color:var(--muted);
+    flex-shrink:0;
+  }
+  .mastery-row .m-bar-wrap{
+    flex:1;
+    height:8px;
+    background:#0f172a;
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .mastery-row .m-bar{
+    height:100%;
+    border-radius:4px;
+  }
+  .mastery-row .m-pct{
+    width:38px;
+    text-align:right;
+    color:var(--text);
+    font-weight:600;
+    flex-shrink:0;
+  }
+
+  .session-list{
+    max-height:180px;
+    overflow-y:auto;
+    margin-bottom:16px;
+  }
+  .session-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.82rem;
+    padding:6px 0;
+    color:var(--muted);
+    border-bottom:1px solid #263449;
+  }
+  .session-row:last-child{border-bottom:none;}
+  .session-row b{color:var(--text);}
+
+  .dash-summary{
+    display:flex;
+    justify-content:space-around;
+    margin-bottom:8px;
+  }
+
+  .empty-note{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.85rem;
+    padding:16px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="screen-setup">
+  <h1>⚡ Table Speed Quiz</h1>
+  <p class="subtitle">Test your multiplication table recall (2–20)</p>
+
+  <div class="field">
+    <label for="num-questions">Number of questions</label>
+    <input type="number" id="num-questions" value="10" min="1" max="100">
+  </div>
+
+  <div class="field">
+    <label for="time-per-q">Time per question (seconds)</label>
+    <input type="number" id="time-per-q" value="5" min="1" max="60" step="0.5">
+  </div>
+
+  <label class="checkbox-field">
+    <input type="checkbox" id="focus-mode-toggle">
+    <span class="cb-text">
+      <span class="cb-title">Focus mode</span>
+      <span class="cb-desc">Only ask questions from tables you haven't mastered yet</span>
+    </span>
+  </label>
+
+  <label class="checkbox-field">
+    <input type="checkbox" id="adaptive-timer-toggle">
+    <span class="cb-text">
+      <span class="cb-title">Adaptive timer</span>
+      <span class="cb-desc">Timer shrinks as you answer correctly, grows when you struggle</span>
+    </span>
+  </label>
+
+  <button id="start-btn">Start Game</button>
+  <div class="info-line" id="best-score-line" style="margin-top:14px;"></div>
+  <div class="info-line" id="focus-line"></div>
+  <button class="btn-secondary" id="view-dashboard-btn">View Progress</button>
+</div>
+
+<div class="card" id="screen-game">
+  <div class="top-bar">
+    <span>Question <b id="q-index">1</b>/<b id="q-total">10</b></span>
+    <span>Score: <b id="live-score">0</b></span>
+  </div>
+  <div class="timer-wrap"><div id="timer-bar"></div></div>
+
+  <div class="question" id="question-text">7 × 8</div>
+  <div class="streak-badge" id="streak-badge"></div>
+
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<div class="card" id="screen-result">
+  <h1>🏁 Game Over</h1>
+  <div class="result-score" id="final-score">0</div>
+  <div class="result-sub" id="result-sub">points scored</div>
+  <div class="stats">
+    <div class="stat good">
+      <div class="num" id="correct-count">0</div>
+      <div class="lbl">Correct</div>
+    </div>
+    <div class="stat bad">
+      <div class="num" id="wrong-count">0</div>
+      <div class="lbl">Wrong/Missed</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="accuracy">0%</div>
+      <div class="lbl">Accuracy</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="avg-time">0s</div>
+      <div class="lbl">Avg Time</div>
+    </div>
+  </div>
+  <div id="review-section" style="display:none;">
+    <div class="review-title">Questions you missed</div>
+    <div class="review-list" id="review-list"></div>
+  </div>
+  <div class="info-line" id="result-focus-line"></div>
+  <button id="restart-btn">Play Again</button>
+  <button class="btn-secondary" id="result-dashboard-btn">View Progress</button>
+</div>
+
+<div class="card" id="screen-dashboard">
+  <h2>📊 Your Progress</h2>
+
+  <div class="dash-summary" id="dash-summary"></div>
+
+  <div class="section-title">Mastery by table</div>
+  <div class="mastery-list" id="mastery-list"></div>
+
+  <div class="section-title">Recent sessions</div>
+  <div class="session-list" id="session-list"></div>
+
+  <button class="btn-secondary" id="back-to-setup-btn">Back</button>
+  <button class="btn-danger" id="reset-progress-btn">Reset All Progress</button>
+</div>
+
+<script>
+(function(){
+  // ---------- element refs ----------
+  const screenSetup = document.getElementById('screen-setup');
+  const screenGame = document.getElementById('screen-game');
+  const screenResult = document.getElementById('screen-result');
+  const screenDashboard = document.getElementById('screen-dashboard');
+
+  const numQInput = document.getElementById('num-questions');
+  const timePerQInput = document.getElementById('time-per-q');
+  const focusModeToggle = document.getElementById('focus-mode-toggle');
+  const adaptiveTimerToggle = document.getElementById('adaptive-timer-toggle');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const viewDashboardBtn = document.getElementById('view-dashboard-btn');
+  const resultDashboardBtn = document.getElementById('result-dashboard-btn');
+  const backToSetupBtn = document.getElementById('back-to-setup-btn');
+  const resetProgressBtn = document.getElementById('reset-progress-btn');
+
+  const qIndexEl = document.getElementById('q-index');
+  const qTotalEl = document.getElementById('q-total');
+  const liveScoreEl = document.getElementById('live-score');
+  const timerBar = document.getElementById('timer-bar');
+  const questionText = document.getElementById('question-text');
+  const streakBadge = document.getElementById('streak-badge');
+  const optionsGrid = document.getElementById('options-grid');
+  const feedback = document.getElementById('feedback');
+  const bestScoreLine = document.getElementById('best-score-line');
+  const focusLine = document.getElementById('focus-line');
+
+  const finalScoreEl = document.getElementById('final-score');
+  const resultSubEl = document.getElementById('result-sub');
+  const correctCountEl = document.getElementById('correct-count');
+  const wrongCountEl = document.getElementById('wrong-count');
+  const accuracyEl = document.getElementById('accuracy');
+  const avgTimeEl = document.getElementById('avg-time');
+  const reviewSection = document.getElementById('review-section');
+  const reviewList = document.getElementById('review-list');
+  const resultFocusLine = document.getElementById('result-focus-line');
+
+  const dashSummary = document.getElementById('dash-summary');
+  const masteryList = document.getElementById('mastery-list');
+  const sessionList = document.getElementById('session-list');
+
+  // ---------- storage keys ----------
+  const BEST_SCORE_KEY = 'tableQuiz.bestScore';
+  const STATS_KEY = 'tableQuiz.stats';       // per-number mastery data
+  const SESSIONS_KEY = 'tableQuiz.sessions'; // history of past games
+  const MAX_SESSIONS = 20;
+  const TICK_MS = 50;
+  const FOCUS_MASTERY_THRESHOLD = 70; // numbers below this count as "weak" for focus mode / dashboard
+
+  // ---------- game state ----------
+  let totalQuestions = 10;
+  let baseTimePerQ = 5;      // seconds, as configured by user
+  let effectiveTimePerQ = 5; // seconds, adjusted live if adaptive timer is on
+  let adaptiveTimerOn = false;
+  let focusModeOn = false;
+  let currentQ = 0;
+  let score = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let currentAnswer = 0;
+  let currentQuestionLabel = '';
+  let currentFactor = 0;
+  let questionStartedAt = 0;
+  let timeLeft = 0;
+  let tickInterval = null;
+  let answered = false;
+  let streak = 0;
+  let bestStreak = 0;
+  let missed = [];
+  let responseTimes = [];
+
+  // ---------- persistent per-number stats (mastery, spaced-repetition-lite) ----------
+  let stats = {}; // { "2": { mastery, attempts, correct, wrong, avgTime }, ... }
+
+  function defaultStat(){
+    return { mastery: 0, attempts: 0, correct: 0, wrong: 0, avgTime: 0 };
+  }
+  function loadStats(){
+    try{
+      const stored = JSON.parse(localStorage.getItem(STATS_KEY));
+      stats = (stored && typeof stored === 'object') ? stored : {};
+    } catch(e){ stats = {}; }
+  }
+  function saveStats(){
+    try{ localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }
+    catch(e){ /* storage unavailable, ignore */ }
+  }
+  function getStat(n){
+    if(!stats[n]) stats[n] = defaultStat();
+    return stats[n];
+  }
+
+  function recordAnswer(n, isCorrect, responseTimeMs){
+    const s = getStat(n);
+    s.attempts++;
+    s.avgTime = s.avgTime === 0 ? responseTimeMs : (s.avgTime * 0.7 + responseTimeMs * 0.3);
+    if(isCorrect){
+      s.correct++;
+      // fast + correct = bigger mastery gain (this is the "knows it cold" signal)
+      const fast = responseTimeMs < (effectiveTimePerQ * 1000 * 0.5);
+      s.mastery = Math.min(100, s.mastery + (fast ? 14 : 7));
+    } else {
+      s.wrong++;
+      s.mastery = Math.max(0, s.mastery - 22);
+    }
+    saveStats();
+  }
+
+  // ---------- weighted / adaptive question selection ----------
+  function weightedFactor(){
+    let pool = [];
+    for(let n = 2; n <= 20; n++){
+      const mastery = getStat(n).mastery;
+      pool.push({ n, mastery });
+    }
+    if(focusModeOn){
+      const weak = pool.filter(p => p.mastery < FOCUS_MASTERY_THRESHOLD);
+      if(weak.length > 0) pool = weak; // else fall back to full pool (everything mastered)
+    }
+    const weighted = pool.map(p => ({ n: p.n, weight: 1 + (100 - p.mastery) / 20 }));
+    const totalWeight = weighted.reduce((sum, p) => sum + p.weight, 0);
+    let r = Math.random() * totalWeight;
+    for(const p of weighted){
+      r -= p.weight;
+      if(r <= 0) return p.n;
+    }
+    return weighted[weighted.length - 1].n;
+  }
+
+  function weakNumbersList(limit){
+    return Array.from({ length: 19 }, (_, i) => i + 2)
+      .filter(n => getStat(n).attempts > 0 && getStat(n).mastery < FOCUS_MASTERY_THRESHOLD)
+      .sort((a, b) => getStat(a).mastery - getStat(b).mastery)
+      .slice(0, limit);
+  }
+
+  function updateFocusLine(){
+    const weak = weakNumbersList(4);
+    focusLine.textContent = weak.length > 0
+      ? `Adaptive focus: table${weak.length > 1 ? 's' : ''} ${weak.join(', ')}`
+      : '';
+  }
+
+  // ---------- sound ----------
+  let audioCtx = null;
+  function beep(freq, duration, type){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch(e){ /* audio not available, fail silently */ }
+  }
+  function playCorrectSound(){ beep(880, 0.15, 'sine'); }
+  function playWrongSound(){ beep(180, 0.25, 'sawtooth'); }
+  function playStreakSound(){
+    beep(660, 0.1, 'sine');
+    setTimeout(() => beep(990, 0.15, 'sine'), 100);
+  }
+
+  // ---------- best score ----------
+  function getBestScore(){
+    const v = parseFloat(localStorage.getItem(BEST_SCORE_KEY));
+    return isNaN(v) ? null : v;
+  }
+  function updateBestScoreLine(){
+    const best = getBestScore();
+    bestScoreLine.innerHTML = best !== null
+      ? `Your best score: <b>${best.toFixed(1).replace(/\.0$/, '')}</b>`
+      : '';
+  }
+
+  // ---------- session history ----------
+  function loadSessions(){
+    try{
+      const stored = JSON.parse(localStorage.getItem(SESSIONS_KEY));
+      return Array.isArray(stored) ? stored : [];
+    } catch(e){ return []; }
+  }
+  function saveSession(sessionObj){
+    const sessions = loadSessions();
+    sessions.unshift(sessionObj);
+    while(sessions.length > MAX_SESSIONS) sessions.pop();
+    try{ localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); }
+    catch(e){ /* ignore */ }
+  }
+
+  // ---------- helpers ----------
+  function randInt(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function generateOptions(correct){
+    const options = new Set([correct]);
+    while(options.size < 4){
+      const offset = randInt(-10, 10);
+      const candidate = correct + offset;
+      if(candidate > 0 && candidate !== correct){
+        options.add(candidate);
+      }
+    }
+    return shuffle(Array.from(options));
+  }
+
+  // ---------- question flow ----------
+  function generateQuestion(){
+    const a = weightedFactor();
+    const b = randInt(2, 12);
+    currentAnswer = a * b;
+    currentFactor = a;
+    currentQuestionLabel = `${a} × ${b}`;
+    questionText.textContent = currentQuestionLabel;
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    answered = false;
+    questionStartedAt = Date.now();
+    renderStreakBadge();
+
+    optionsGrid.innerHTML = '';
+    const options = generateOptions(currentAnswer);
+    options.forEach((val, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerHTML = `${val}<span class="key-hint">press ${i + 1}</span>`;
+      btn.addEventListener('click', () => handleSubmit(val, btn));
+      optionsGrid.appendChild(btn);
+    });
+  }
+
+  function renderStreakBadge(){
+    streakBadge.textContent = streak >= 3 ? `🔥 ${streak} streak!` : '';
+  }
+
+  function startTimer(){
+    timeLeft = effectiveTimePerQ * 1000;
+    timerBar.style.width = '100%';
+    timerBar.style.background = 'var(--accent)';
+    clearInterval(tickInterval);
+    tickInterval = setInterval(() => {
+      timeLeft -= TICK_MS;
+      const pct = Math.max(0, (timeLeft / (effectiveTimePerQ * 1000)) * 100);
+      timerBar.style.width = pct + '%';
+      if(pct < 30) timerBar.style.background = 'var(--bad)';
+      else if(pct < 60) timerBar.style.background = 'var(--warn)';
+      else timerBar.style.background = 'var(--accent)';
+
+      if(timeLeft <= 0){
+        clearInterval(tickInterval);
+        if(!answered) handleTimeout();
+      }
+    }, TICK_MS);
+  }
+
+  function disableOptions(){
+    optionsGrid.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  }
+  function revealCorrect(){
+    optionsGrid.querySelectorAll('.opt-btn').forEach(b => {
+      if(parseInt(b.textContent, 10) === currentAnswer) b.classList.add('correct');
+    });
+  }
+
+  function adjustAdaptiveTimer(wasCorrect){
+    if(!adaptiveTimerOn) return;
+    const floor = baseTimePerQ * 0.6;
+    const ceiling = baseTimePerQ * 1.4;
+    if(wasCorrect){
+      effectiveTimePerQ = Math.max(floor, effectiveTimePerQ - baseTimePerQ * 0.08);
+    } else {
+      effectiveTimePerQ = Math.min(ceiling, effectiveTimePerQ + baseTimePerQ * 0.15);
+    }
+  }
+
+  function handleTimeout(){
+    answered = true;
+    disableOptions();
+    revealCorrect();
+    wrongCount++;
+    score -= 0.5;
+    streak = 0;
+    renderStreakBadge();
+    const elapsed = Date.now() - questionStartedAt;
+    responseTimes.push(elapsed);
+    missed.push({ label: currentQuestionLabel, answer: currentAnswer });
+    recordAnswer(currentFactor, false, elapsed);
+    adjustAdaptiveTimer(false);
+    playWrongSound();
+    feedback.textContent = `⏱ Time's up! Answer: ${currentAnswer}`;
+    feedback.classList.add('bad');
+    updateLiveScore();
+    setTimeout(nextQuestion, 900);
+  }
+
+  function handleSubmit(val, btn){
+    if(answered) return;
+    answered = true;
+    disableOptions();
+    clearInterval(tickInterval);
+    const elapsed = Date.now() - questionStartedAt;
+    responseTimes.push(elapsed);
+
+    if(val === currentAnswer){
+      correctCount++;
+      streak++;
+      if(streak > bestStreak) bestStreak = streak;
+      let gained = 1;
+      let bonusMsg = '';
+      if(streak > 0 && streak % 5 === 0){
+        gained += 1;
+        bonusMsg = ' +1 streak bonus!';
+        playStreakSound();
+      } else {
+        playCorrectSound();
+      }
+      score += gained;
+      recordAnswer(currentFactor, true, elapsed);
+      adjustAdaptiveTimer(true);
+      btn.classList.add('correct');
+      feedback.textContent = `✓ Correct!${bonusMsg}`;
+      feedback.classList.add('good');
+    } else {
+      wrongCount++;
+      score -= 0.5;
+      streak = 0;
+      missed.push({ label: currentQuestionLabel, answer: currentAnswer });
+      recordAnswer(currentFactor, false, elapsed);
+      adjustAdaptiveTimer(false);
+      btn.classList.add('wrong');
+      revealCorrect();
+      playWrongSound();
+      feedback.textContent = `✗ Wrong! Answer: ${currentAnswer}`;
+      feedback.classList.add('bad');
+    }
+    renderStreakBadge();
+    updateLiveScore();
+    setTimeout(nextQuestion, 700);
+  }
+
+  function updateLiveScore(){
+    liveScoreEl.textContent = score.toFixed(1).replace(/\.0$/, '');
+  }
+
+  function nextQuestion(){
+    currentQ++;
+    if(currentQ >= totalQuestions){
+      endGame();
+      return;
+    }
+    qIndexEl.textContent = currentQ + 1;
+    generateQuestion();
+    startTimer();
+  }
+
+  function endGame(){
+    clearInterval(tickInterval);
+    screenGame.style.display = 'none';
+    screenResult.style.display = 'block';
+
+    finalScoreEl.textContent = score.toFixed(1).replace(/\.0$/, '');
+    correctCountEl.textContent = correctCount;
+    wrongCountEl.textContent = wrongCount;
+    const acc = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+    accuracyEl.textContent = acc + '%';
+    const avgMs = responseTimes.length > 0
+      ? responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length
+      : 0;
+    avgTimeEl.textContent = (avgMs / 1000).toFixed(1) + 's';
+
+    const prevBest = getBestScore();
+    let newBest = false;
+    if(prevBest === null || score > prevBest){
+      localStorage.setItem(BEST_SCORE_KEY, String(score));
+      newBest = true;
+    }
+    resultSubEl.textContent = newBest
+      ? `🏆 New best score! (best streak: ${bestStreak})`
+      : `points scored · best streak: ${bestStreak}`;
+
+    if(missed.length > 0){
+      reviewSection.style.display = 'block';
+      reviewList.innerHTML = '';
+      missed.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'review-item';
+        row.innerHTML = `<span>${m.label}</span><b>${m.answer}</b>`;
+        reviewList.appendChild(row);
+      });
+    } else {
+      reviewSection.style.display = 'none';
+    }
+
+    const weakNow = weakNumbersList(3);
+    resultFocusLine.textContent = weakNow.length > 0
+      ? `Next game will focus more on: ${weakNow.join(', ')}`
+      : '';
+
+    saveSession({
+      date: new Date().toISOString(),
+      score: Math.round(score * 10) / 10,
+      correct: correctCount,
+      wrong: wrongCount,
+      accuracy: acc,
+      avgTimeMs: Math.round(avgMs),
+      bestStreak
+    });
+  }
+
+  function startGame(){
+    totalQuestions = Math.max(1, Math.min(100, parseInt(numQInput.value, 10) || 10));
+    baseTimePerQ = Math.max(1, Math.min(60, parseFloat(timePerQInput.value) || 5));
+    effectiveTimePerQ = baseTimePerQ;
+    focusModeOn = focusModeToggle.checked;
+    adaptiveTimerOn = adaptiveTimerToggle.checked;
+
+    currentQ = 0;
+    score = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    streak = 0;
+    bestStreak = 0;
+    missed = [];
+    responseTimes = [];
+
+    qTotalEl.textContent = totalQuestions;
+    qIndexEl.textContent = 1;
+    liveScoreEl.textContent = '0';
+    reviewSection.style.display = 'none';
+
+    screenSetup.style.display = 'none';
+    screenResult.style.display = 'none';
+    screenDashboard.style.display = 'none';
+    screenGame.style.display = 'block';
+
+    generateQuestion();
+    startTimer();
+  }
+
+  function resetToSetup(){
+    screenResult.style.display = 'none';
+    screenDashboard.style.display = 'none';
+    screenSetup.style.display = 'block';
+    updateBestScoreLine();
+    updateFocusLine();
+  }
+
+  // ---------- dashboard ----------
+  function masteryColor(m){
+    if(m >= 70) return 'var(--good)';
+    if(m >= 35) return 'var(--warn)';
+    return 'var(--bad)';
+  }
+
+  function renderDashboard(){
+    const sessions = loadSessions();
+
+    // summary
+    const numsWithData = Array.from({ length: 19 }, (_, i) => i + 2).filter(n => getStat(n).attempts > 0);
+    const avgMastery = numsWithData.length > 0
+      ? Math.round(numsWithData.reduce((sum, n) => sum + getStat(n).mastery, 0) / numsWithData.length)
+      : 0;
+    dashSummary.innerHTML = `
+      <div class="stat"><div class="num">${sessions.length}</div><div class="lbl">Games played</div></div>
+      <div class="stat"><div class="num">${avgMastery}%</div><div class="lbl">Avg mastery</div></div>
+      <div class="stat"><div class="num">${getBestScore() !== null ? getBestScore().toFixed(1).replace(/\.0$/, '') : '—'}</div><div class="lbl">Best score</div></div>
+    `;
+
+    // mastery list, weakest first
+    masteryList.innerHTML = '';
+    const allNums = Array.from({ length: 19 }, (_, i) => i + 2);
+    const seen = allNums.filter(n => getStat(n).attempts > 0);
+    if(seen.length === 0){
+      masteryList.innerHTML = '<div class="empty-note">Play a game to start building your mastery profile.</div>';
+    } else {
+      seen.sort((a, b) => getStat(a).mastery - getStat(b).mastery);
+      seen.forEach(n => {
+        const m = Math.round(getStat(n).mastery);
+        const row = document.createElement('div');
+        row.className = 'mastery-row';
+        row.innerHTML = `
+          <span class="m-label">Table ${n}</span>
+          <span class="m-bar-wrap"><span class="m-bar" style="width:${m}%;background:${masteryColor(m)};"></span></span>
+          <span class="m-pct">${m}%</span>
+        `;
+        masteryList.appendChild(row);
+      });
+    }
+
+    // session history
+    sessionList.innerHTML = '';
+    if(sessions.length === 0){
+      sessionList.innerHTML = '<div class="empty-note">No games played yet.</div>';
+    } else {
+      sessions.forEach(s => {
+        const d = new Date(s.date);
+        const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const row = document.createElement('div');
+        row.className = 'session-row';
+        row.innerHTML = `<span>${dateStr}</span><span>${s.correct}/${s.correct + s.wrong} correct · ${(s.avgTimeMs / 1000).toFixed(1)}s avg</span><b>${s.score.toFixed(1).replace(/\.0$/, '')}</b>`;
+        sessionList.appendChild(row);
+      });
+    }
+  }
+
+  function showDashboard(){
+    screenSetup.style.display = 'none';
+    screenResult.style.display = 'none';
+    screenGame.style.display = 'none';
+    screenDashboard.style.display = 'block';
+    renderDashboard();
+  }
+
+  function resetAllProgress(){
+    if(!confirm('This clears your best score, mastery data, and session history. Continue?')) return;
+    try{
+      localStorage.removeItem(BEST_SCORE_KEY);
+      localStorage.removeItem(STATS_KEY);
+      localStorage.removeItem(SESSIONS_KEY);
+    } catch(e){ /* ignore */ }
+    stats = {};
+    resetToSetup();
+    renderDashboard();
+  }
+
+  // ---------- events ----------
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', resetToSetup);
+  viewDashboardBtn.addEventListener('click', showDashboard);
+  resultDashboardBtn.addEventListener('click', showDashboard);
+  backToSetupBtn.addEventListener('click', resetToSetup);
+  resetProgressBtn.addEventListener('click', resetAllProgress);
+
+  numQInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') startGame(); });
+  timePerQInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') startGame(); });
+
+  document.addEventListener('keydown', (e) => {
+    if(screenGame.style.display !== 'block' || answered) return;
+    const n = parseInt(e.key, 10);
+    if(n >= 1 && n <= 4){
+      const buttons = optionsGrid.querySelectorAll('.opt-btn');
+      const btn = buttons[n - 1];
+      if(btn && !btn.disabled){
+        const val = parseInt(btn.textContent, 10);
+        handleSubmit(val, btn);
+      }
+    }
+  });
+
+  // ---------- init ----------
+  loadStats();
+  updateBestScoreLine();
+  updateFocusLine();
+})();
+</script>
+
+</body>
+</html>
